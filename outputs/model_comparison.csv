@@ -1,0 +1,5 @@
+model,mae
+Baseline,7.79
+Linear Regression,3.32
+Random Forest,3.55
+Gradient Boosting,3.22
