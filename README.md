@@ -1,33 +1,64 @@
 # DoorDash Delivery Time Prediction
 
-Predicting how many minutes a food delivery will take, and explaining what makes deliveries slow.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-Gradient%20Boosting-F7931E?logo=scikitlearn&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
+![Status](https://img.shields.io/badge/MAE-3.22%20min-FF3008)
 
-**Result:** mean absolute error (MAE) of **3.22 minutes** in 5-fold cross-validation, **59% lower** than always predicting the average (7.79 minutes).
+Predicting how many minutes a food delivery will take, explaining what makes deliveries slow, and designing a 3-page Power BI dashboard for the results.
+
+| Baseline error | Model error | Improvement | Orders analysed |
+|---|---|---|---|
+| 7.79 min | **3.22 min** | **59% lower** | 8,000 train, 2,000 test |
 
 ## The Problem
 
-A flat average delivery estimate is often far off, and late deliveries lead to refunds and bad reviews. The goal is a better estimate for each order.
+DoorDash shows customers an estimated delivery time at checkout. A flat average estimate is often far off, and late deliveries lead to refunds and bad reviews. The goal is a model that predicts delivery time from what is known when the order is placed, and a clear explanation of what slows deliveries down.
 
-Project brief and data: [DataCareerSchool, Delivery Time Prediction](https://www.datacareerschool.com/datalabs/delivery-time-prediction). The data covers 8,000 training orders and 2,000 test orders from March to August 2025.
+Project brief and data: [DataCareerSchool, Delivery Time Prediction](https://www.datacareerschool.com/datalabs/delivery-time-prediction).
 
 ## Workflow
 
 ```mermaid
 flowchart LR
-    A[Raw orders] --> B[Exploration]
-    B --> C[Feature engineering]
-    C --> D[Model comparison]
-    D --> E[Explanation and error analysis]
+    A[Raw orders<br/>8,000 train / 2,000 test] --> B[Exploration]
+    B --> C[Cleaning and<br/>feature engineering]
+    C --> D[Baseline and<br/>model comparison]
+    D --> E[Explanation and<br/>error analysis]
     E --> F[predictions.csv]
+    D --> G[Out-of-fold<br/>predictions]
+    G --> H[Power BI<br/>dashboard]
 ```
 
-## Data Exploration
+## Dashboard
 
-- The median delivery takes 31 minutes. The longest took 139.
-- Distance (correlation 0.53) and restaurant prep time (0.41) have the strongest straight-line links with delivery time.
-- Suburb orders are slowest (38 to 39 minutes median) and downtown fastest (28).
-- Heavy rain has a median of 35 minutes, against 30 in clear weather.
-- Lunch and dinner hours are slower than most other hours.
+Three-page dashboard design on a dark canvas with the DoorDash red (`#FF3008`) as the highlight colour, with slicers for city zone, weather and courier vehicle. The Power BI build is in progress.
+
+### 1. Delivery Overview
+How long orders take and when deliveries slow down: median delivery time, order volume, share of slow orders, time by hour and weekday, and a distribution by time band.
+
+![Delivery Overview](docs/screenshots/01_delivery_overview.png)
+
+### 2. What Slows Deliveries
+Distance, restaurant prep time, weather, vehicle and city zone, alongside the model's factor ranking.
+
+![What Slows Deliveries](docs/screenshots/02_what_slows_deliveries.png)
+
+### 3. Model Performance
+Model comparison, accuracy bands and the weak spot: very long delays.
+
+![Model Performance](docs/screenshots/03_model_performance.png)
+
+The data for the dashboard is exported to `powerbi_data/` by notebook 05.
+
+## Key Findings
+
+- The median delivery takes **31 minutes**. 8.3% of orders take over 45 minutes and 1.1% take over an hour.
+- **Distance** is the strongest driver: a median of 25 minutes under 2 km against 46 minutes beyond 8 km.
+- **Suburbs are slowest** (38 to 39 minutes) and downtown fastest (28), because suburb orders travel 6 to 7 km against 1.9 km downtown.
+- **Heavy rain** adds about 5 minutes compared with clear weather (35 against 30).
+- **Lunch and dinner peaks** add about 3 minutes (32 against 29), and weekends run about 2 minutes slower.
+- Indian and sushi restaurants have the longest prep times (about 18 minutes).
 
 ![Delivery time distribution](outputs/figures/delivery_time_distribution.png)
 
@@ -37,7 +68,7 @@ flowchart LR
 |---|---|---|
 | 37 orders over 90 minutes (0.46%) | Kept | Plausible real delays, and late orders matter to the business |
 | Missing weather (228 rows) | Labelled `unknown` | Keeps the rows without guessing |
-| Missing courier trips (329 rows) | Median fill inside the model pipeline, plus a missing flag | The median is learned from training folds only |
+| Missing courier trips (329 rows) | Median fill inside the model pipeline, plus a missing flag | The median is learned from training folds only, so no information leaks |
 | Very large courier trip counts (up to 45,151) | Log transform | Compresses the long tail |
 
 ## Features
@@ -46,11 +77,11 @@ flowchart LR
 - **Physical estimate:** travel minutes from distance and vehicle speed, and prep time plus travel time
 - **Assumed speeds:** bike 15 km/h, scooter 22 km/h, car 28 km/h. These are assumptions, not values from the data.
 
-No feature is calculated from the delivery time.
+No feature is calculated from the delivery time, so there is no target leakage.
 
 ## Validation and Models
 
-5-fold cross-validation with a fixed random seed.
+5-fold cross-validation with a fixed random seed. Error is measured as mean absolute error (MAE) in minutes.
 
 | Model | MAE (minutes) |
 |---|---|
@@ -59,7 +90,7 @@ No feature is calculated from the delivery time.
 | Linear Regression | 3.32 |
 | **Gradient Boosting (chosen)** | **3.22** |
 
-Gradient Boosting is only slightly ahead of Linear Regression (0.10 minutes).
+Gradient Boosting is only slightly ahead of Linear Regression (0.10 minutes). 61.7% of orders are predicted within 3 minutes and 85.6% within 5 minutes.
 
 ## What Drives Delivery Time
 
@@ -78,7 +109,7 @@ Each factor was shuffled on a 20% hold-out set (MAE 3.08) to see how much worse 
 | City zone | 0.04 |
 | Cuisine | 0.00 |
 
-City zone and cuisine add little once distance and prep time are known. Suburb orders travel farther (6.2 to 6.8 km median, against 1.9 km downtown), and Indian and sushi restaurants take longer to prepare (about 18 minutes).
+City zone and cuisine add little once distance and prep time are known.
 
 ![Feature importance](outputs/figures/feature_importance.png)
 
@@ -86,19 +117,20 @@ City zone and cuisine add little once distance and prep time are known. Suburb o
 
 | Actual delivery time | Average error (minutes) |
 |---|---|
-| 0 to 25 | 2.78 |
-| 26 to 35 | 2.57 |
-| 36 to 45 | 2.41 |
-| 46 to 60 | 3.55 |
-| Over 60 | 50.89 |
+| Up to 25 | 2.80 |
+| 26 to 35 | 2.53 |
+| 36 to 45 | 2.78 |
+| 46 to 60 | 3.24 |
+| Over 60 | 48.9 |
 
-Rare, very long delays are the main weakness: the model underpredicts every hold-out order over 60 minutes. The worst case took 137 minutes against a prediction of 30. The available columns do not explain these delays.
+Rare, very long delays are the main weakness: the model underpredicts the 88 orders over 60 minutes by about 49 minutes on average. The available columns do not explain these delays.
 
 ## Limitations and Next Steps
 
 - Live data such as courier assignment delays or restaurant order queues might help predict long delays.
 - Courier vehicle and experience are treated as known at order time, as the dataset describes an assigned courier. In a live system, assignment may happen later.
-- The test period matches the training period, so performance on future months is untested.
+- Training and test orders come from the same period, so performance on future months is untested.
+- Vehicle speeds in the travel-time feature are assumptions.
 
 ## Repository Structure
 
@@ -108,19 +140,22 @@ notebooks/
   02_cleaning_features.ipynb
   03_modelling.ipynb
   04_explain_predict.ipynb
+  05_powerbi_exports.ipynb
+powerbi_data/         # CSV files read by the dashboard
+docs/screenshots/     # dashboard images
 outputs/
   figures/
   model_comparison.csv
-predictions.csv
+predictions.csv       # predicted_minutes for all 2,000 test orders
 requirements.txt
 ```
 
 ## How to Run
 
 1. Download the datasets from the project page and place both CSV files in `data/raw/`.
-2. Create the folders `data/processed/` and `outputs/figures/`.
+2. Create the folders `data/processed/`, `outputs/figures/` and `powerbi_data/`.
 3. Install the libraries: `pip install -r requirements.txt`
-4. Run the notebooks in order, 01 to 04.
+4. Run the notebooks in order, 01 to 05.
 
 ## Author
 
