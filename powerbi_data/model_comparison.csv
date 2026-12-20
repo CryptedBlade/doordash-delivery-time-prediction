@@ -1,0 +1,5 @@
+model,mae,sort_order
+Baseline,7.79,1
+Linear Regression,3.32,3
+Random Forest,3.55,2
+Gradient Boosting,3.22,4
