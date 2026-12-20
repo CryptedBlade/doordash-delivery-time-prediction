@@ -21,13 +21,13 @@ Project brief and data: [DataCareerSchool, Delivery Time Prediction](https://www
 
 ```mermaid
 flowchart LR
-    A[Raw orders<br/>8,000 train / 2,000 test] --> B[Exploration]
-    B --> C[Cleaning and<br/>feature engineering]
-    C --> D[Baseline and<br/>model comparison]
-    D --> E[Explanation and<br/>error analysis]
-    E --> F[predictions.csv]
-    D --> G[Out-of-fold<br/>predictions]
-    G --> H[Power BI<br/>dashboard]
+    A["Raw orders: 8,000 train and 2,000 test"] --> B["Exploration"]
+    B --> C["Cleaning and feature engineering"]
+    C --> D["Baseline and model comparison"]
+    D --> E["Explanation and error analysis"]
+    E --> F["predictions.csv"]
+    D --> G["Out-of-fold predictions"]
+    G --> H["Power BI dashboard"]
 ```
 
 ## Dashboard
