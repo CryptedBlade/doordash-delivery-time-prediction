@@ -1,10 +1,10 @@
 factor,mae_increase
-Distance,5.44
-Restaurant prep time,3.59
-Courier vehicle,1.16
-Time of day,0.56
-Items and order value,0.4
-Weather,0.38
-Courier experience,0.12
-Day of week,0.05
-City zone,0.04
+Distance,5.436670474629156
+Restaurant prep time,3.588243027374721
+Courier vehicle,1.1591124397326702
+Time of day,0.5573889970540655
+Items and order value,0.3995838189749632
+Weather,0.3817092541223945
+Courier experience,0.1154399915249384
+Day of week,0.0487842705854553
+City zone,0.0374102232879249
