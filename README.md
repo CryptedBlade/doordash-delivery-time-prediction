@@ -82,7 +82,7 @@ I use two different clocks throughout the report. **Delivery duration** measures
 
 ## 4. Dashboard tour
 
-Open the [PBIX](dashboards/DoorDash_Delivery_Analytics.pbix) in Power BI Desktop. It includes the data. In edit mode, use **Ctrl + click** on a sidebar icon to change pages. The charts below use the project’s analysis outputs. The interactive filters are in the report.
+Open the [PBIX](dashboards/DoorDash_Delivery_Analytics.pbix) in Power BI Desktop. It includes the data. In edit mode, use **Ctrl + click** on a sidebar icon to change pages. Click any page image to see it at full size. Open the report to try the filters and change the ETA setting.
 
 ### Navigation map
 
@@ -99,41 +99,71 @@ flowchart LR
 
 *When should a customer expect a longer wait?*
 
-![Median delivery time by hour, with peaks at lunch and dinner](outputs/figures/time_by_hour.png)
+[![Delivery Overview — Hourly and weekday delivery times alongside order counts by duration](docs/screenshots/01_delivery_overview.png)](docs/screenshots/01_delivery_overview.png)
 
 - The median was **32 minutes** during lunch and dinner, compared with **29 minutes** at other times.
 - Filter by city zone, weather or vehicle to compare the hourly pattern with the weekday and duration charts.
+
+<details>
+<summary>View the standalone chart</summary>
+
+![Median delivery time by hour, with peaks at lunch and dinner](outputs/figures/time_by_hour.png)
+
+</details>
 
 ### Page 2 · What Slows Deliveries
 
 *How much does the length of the trip matter?*
 
-![Delivery times plotted against restaurant-to-customer distance](outputs/figures/distance_vs_time.png)
+[![What Slows Deliveries — Route length, model inputs, city zones, weather and courier vehicles](docs/screenshots/02_what_slows_deliveries.png)](docs/screenshots/02_what_slows_deliveries.png)
 
 - The median rose from **25 minutes** for trips up to 2 km to **46 minutes** beyond 8 km.
 - Use the zone, cuisine and time-of-day filters to explore the differences. The model’s factor ranking stays fixed so it can serve as a reference.
+
+<details>
+<summary>View the standalone chart</summary>
+
+![Delivery times plotted against restaurant-to-customer distance](outputs/figures/distance_vs_time.png)
+
+</details>
 
 ### Page 3 · Model Performance
 
 *How much better is the model than a single estimate for everyone?*
 
-![Mean absolute error for the baseline, random forest, linear regression and gradient boosting](outputs/figures/model_mae.png)
+[![Model Performance — Model comparison and prediction errors by duration and weekday](docs/screenshots/03_model_performance.png)](docs/screenshots/03_model_performance.png)
 
 - Gradient boosting improved on the baseline by **4.57 minutes** per order on average. Its advantage over linear regression was only **0.10 minutes**, or about six seconds.
 - The model comparison covers all five folds. The error breakdowns by weekday and delivery duration respond to the selected orders.
+
+<details>
+<summary>View the standalone chart</summary>
+
+![Mean absolute error for the baseline, random forest, linear regression and gradient boosting](outputs/figures/model_mae.png)
+
+</details>
 
 ### Page 4 · Delay Hotspots
 
 *Where did deliveries most often take more than 45 minutes?*
 
-![Rates of delivery over 45 minutes for five zones and five weather conditions](outputs/figures/zone_weather.png)
+[![Delay Hotspots — Delay rates by zone and weather, long deliveries by zone and the monthly trend](docs/screenshots/04_delay_hotspots.png)](docs/screenshots/04_delay_hotspots.png)
 
 - Use the month, vehicle and route filters to narrow the comparison. The heatmap shows the rate within each group. The doughnut shows each zone’s share of all long deliveries.
 - **57.8%** stands out in the north suburbs during heavy rain. That figure comes from **26 of 45 orders**. An asterisk flags samples below 50.
 
+<details>
+<summary>View the standalone chart</summary>
+
+![Rates of delivery over 45 minutes for five zones and five weather conditions](outputs/figures/zone_weather.png)
+
+</details>
+
 ### Page 5 · ETA Policy Lab
 
 *What happens if we quote a little more time on every order?*
+
+[![ETA Policy Lab — Adjustable ETA buffer with early and late arrivals compared with the original estimate](docs/screenshots/05_eta_policy_lab.png)](docs/screenshots/05_eta_policy_lab.png)
 
 The saved setting is **+2 minutes**. Select **0** to see the original estimates, then try **+3**. The [chart at the top](#doordash-delivery-time-prediction) compares all seven settings. Actual delivery times stay fixed.
 
@@ -304,6 +334,7 @@ I would train on March through July and reserve August for a time-based test. I�
 DoorDash_Delivery_Time_Prediction/
 ├── dashboards/
 │   └── DoorDash_Delivery_Analytics.pbix
+├── docs/screenshots/          Five Power BI report pages
 ├── notebooks/                 Five notebooks, run in order
 ├── outputs/
 │   ├── figures/               Charts used in this README
