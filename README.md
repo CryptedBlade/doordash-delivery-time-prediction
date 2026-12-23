@@ -246,6 +246,7 @@ Each row represents one order. The target is `delivery_minutes`. The raw files a
 | 228 missing weather readings | Kept the orders and assigned an `unknown` category |
 | 329 missing courier trip counts | Flagged missing values and fitted median imputation inside each training fold |
 | 37 deliveries over 90 minutes | Kept them in the evaluation because excluding them would hide the largest misses |
+| 180 couriers with over 2,000 completed trips (maximum 45,151, against a median of 147) | Kept them and applied a log transform so a few extreme values cannot dominate the model |
 | Small zone and weather groups | Marked groups with fewer than 50 orders in the heatmap |
 
 ## 10. Cleaning and feature engineering
@@ -273,7 +274,7 @@ The selected model uses 400 boosting stages and absolute error loss. I generated
 
 On a separate 20% holdout, I shuffled one group of inputs at a time and measured how much the model’s error increased. Shuffling distance raised MAE by **5.44 minutes**, restaurant preparation time by **3.59** and vehicle type by **1.16**.
 
-These numbers describe how much the model relied on each input. They cannot tell us how many minutes a change in operations would save. The [full results](outputs/feature_importance.csv) include cuisine, whose effect rounded to zero.
+These numbers describe how much the model relied on each input. They cannot tell us how many minutes a change in operations would save. The [full results](outputs/feature_importance.csv) include cuisine, whose effect rounded to zero. Each input was shuffled once on one split, so small differences at the bottom of the ranking are noise.
 
 ## 13. Power BI build
 
@@ -284,7 +285,7 @@ These numbers describe how much the model relied on each input. They cannot tell
 | [feature_importance](powerbi_data/feature_importance.csv) | Nine factors with a positive increase in MAE at the displayed precision |
 | `ETA_Buffer`, `ETA_Curve`, `ETA_Compare` | Separate the selected adjustment, the full curve and the original-versus-selected comparison |
 
-The report uses a 1920 × 1080 canvas, a dark background and orange highlights. The left navigation stays in the same position across all five pages. DAX measures update the summaries as filters change.
+The report uses a 1920 × 1080 canvas, a dark background and DoorDash red highlights. The left navigation stays in the same position across all five pages. DAX measures update the summaries as filters change.
 
 For example, the following measure counts orders that arrived more than five minutes after the adjusted estimate.
 
